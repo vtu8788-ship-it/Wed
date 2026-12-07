@@ -511,9 +511,15 @@ jobs:
           EOF
           done
 
-          SRC="../icon.png"
-          if [ ! -f "$SRC" ]; then convert -size 512x512 xc:'#1A73E8' /tmp/placeholder.png; SRC=/tmp/placeholder.png; fi
-          convert "$SRC" -trim +repage /tmp/icon_trim.png
+          if ! command -v convert > /dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq imagemagick
+          fi
+          if [ -f "../icon.png" ]; then
+            convert "../icon.png" -trim +repage /tmp/icon_trim.png
+          else
+            convert -size 512x512 xc:'#1A73E8' /tmp/icon_trim.png
+          fi
           for PAIR in mdpi:108 hdpi:162 xhdpi:216 xxhdpi:324 xxxhdpi:432; do
             D="${PAIR%%:*}"
             S="${PAIR##*:}"
