@@ -552,7 +552,19 @@ jobs:
 
       - name: Build APK
         working-directory: proj
-        run: gradle assembleDebug --stacktrace -PgeckoViewArtifact="$GV_ART" -PgeckoViewVersion="$GV_VER"
+        run: |
+          set +e
+          gradle assembleDebug -PgeckoViewArtifact="$GV_ART" -PgeckoViewVersion="$GV_VER" 2>&1 | tee build.log
+          CODE=${PIPESTATUS[0]}
+          if [ "$CODE" -ne 0 ]; then
+            {
+              echo "## Lỗi build"
+              echo '```'
+              grep -E -A8 "^e: |What went wrong|error:" build.log | head -80
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit $CODE
 
       - uses: actions/upload-artifact@v4
         with:
