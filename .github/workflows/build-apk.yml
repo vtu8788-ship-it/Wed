@@ -23,7 +23,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
+          gradle-version: 8.13
 
       - name: Tạo project
         run: |
@@ -52,8 +52,8 @@ jobs:
 
           cat > build.gradle.kts << 'EOF'
           plugins {
-              id("com.android.application") version "8.5.2" apply false
-              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+              id("com.android.application") version "8.13.0" apply false
+              id("org.jetbrains.kotlin.android") version "2.2.21" apply false
           }
           EOF
 
@@ -61,6 +61,7 @@ jobs:
           org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8
           android.useAndroidX=true
           kotlin.code.style=official
+          android.suppressUnsupportedCompileSdk=37
           EOF
 
           cat > app/build.gradle.kts << 'EOF'
@@ -71,7 +72,7 @@ jobs:
 
           android {
               namespace = "com.example.browser"
-              compileSdk = 34
+              compileSdk = 37
 
               defaultConfig {
                   applicationId = "com.example.browser"
@@ -86,7 +87,6 @@ jobs:
                   sourceCompatibility = JavaVersion.VERSION_17
                   targetCompatibility = JavaVersion.VERSION_17
               }
-              kotlinOptions { jvmTarget = "17" }
           }
 
           dependencies {
@@ -560,7 +560,8 @@ jobs:
             {
               echo "## Lỗi build"
               echo '```'
-              grep -E -A8 "^e: |What went wrong|error:" build.log | head -80
+              grep -E "^e: " build.log | head -20
+              sed -n '/What went wrong/,/\* Try:/p' build.log | head -70
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
